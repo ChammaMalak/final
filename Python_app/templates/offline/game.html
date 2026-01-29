@@ -1,0 +1,186 @@
+{% extends "base.html" %} 
+
+{% block content %}
+<style>
+    .game-container {
+        max-width: 800px;
+        width: 90%;
+        margin: 50px auto;
+        text-align: center;
+    }
+
+    /* Le Bloc Question et le Chronomètre (Gardé pour le style de la catégorie) */
+    .header-info {
+        display: flex;
+        justify-content: flex-start; /* Aligné à gauche car le chrono est parti */
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 10px 20px;
+        background-color: #e0f7fa;
+        border-radius: 8px;
+    }
+
+    .category-tag {
+        font-size: 1em;
+        font-weight: 600;
+        color: #00838f;
+    }
+
+    /* La Carte de la Question */
+    .question-card {
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        margin-bottom: 30px;
+    }
+
+    .question-text {
+        font-size: 1.8em;
+        font-weight: 400;
+        color: #2c3e50;
+        margin: 0;
+    }
+
+    /* Conteneur des Réponses (Grille 2x2) */
+    .answers-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* Style des Boutons de Réponse (Base) */
+    .answer-button {
+        width: 100%;
+        background-color: #f5f5f5;
+        color: #333;
+        border: 2px solid #ddd;
+        padding: 15px 10px;
+        font-size: 1.1em;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+        text-align: center;
+        min-height: 60px;
+    }
+
+    /* Style au survol uniquement avant soumission */
+    .answer-button:not(:disabled):hover {
+        background-color: #e0e0e0;
+        transform: translateY(-2px);
+    }
+    
+    /* STYLES DE COULEUR: VERT/ROUGE après soumission */
+    .answer-button.correct {
+        background-color: #4CAF50; /* Vert */
+        color: white;
+        border-color: #388E3C;
+        pointer-events: none;
+    }
+
+    .answer-button.incorrect {
+        background-color: #F44336; /* Rouge */
+        color: white;
+        border-color: #D32F2F;
+        pointer-events: none;
+    }
+
+    .answer-button:disabled {
+        cursor: not-allowed;
+    }
+    
+    .result-message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1.2em;
+    }
+    .result-message.success {
+        background-color: #e8f5e9;
+        color: #4CAF50;
+    }
+    .result-message.failure {
+        background-color: #ffebee;
+        color: #F44336;
+    }
+    
+    /* Classe pour masquer le contenu lorsque le résultat est affiché */
+    .hidden {
+        display: none !important; 
+    }
+</style>
+
+<div class="game-container">
+    
+    <div class="header-info">
+        <div class="category-tag">Catégorie : {{ category.descriptor }}</div>
+        {# Le chrono a été supprimé ici #}
+    </div>
+    
+    
+    {# Masque la question et les réponses UNIQUEMENT si une réponse vient d'être soumise (submitted=True) #}
+    <div id="question-content" class="{% if submitted %}hidden{% endif %}">
+        
+        <div class="question-card">
+            <p class="question-text">{{ question.text }}</p>
+        </div>
+
+        <form method="POST" action="{% url 'offline_game_view' category_id=category.pk %}">
+            {% csrf_token %}
+            
+            <input type="hidden" name="question_id" value="{{ question.pk }}"> 
+
+            <div class="answers-container">
+                {% for answer in answers %}
+                    {% with answer.pk as current_id %}
+                        
+                        {# Déterminer la classe de couleur après soumission #}
+                        {% with "" as button_class %}
+                            {% if submitted %}
+                                {% if current_id == correct_answer_id %}
+                                    {% with "correct" as button_class %}{% endwith %}
+                                {% elif current_id == submitted_answer_id and not is_correct %}
+                                    {% with "incorrect" as button_class %}{% endwith %}
+                                {% endif %}
+                            {% endif %}
+
+                            <button 
+                                type="submit" 
+                                name="answer_id" 
+                                value="{{ answer.pk }}" 
+                                class="answer-button {{ button_class }}"
+                                {% if submitted %}disabled{% endif %}
+                            >
+                                {{ answer.text }}
+                            </button>
+                        {% endwith %}
+                        
+                    {% endwith %}
+                {% endfor %}
+            </div>
+        </form>
+    </div> 
+    
+    {% comment %} Affichage du résultat et du bouton Suivant {% endcomment %}
+    {% if submitted %}
+        {% if is_correct %}
+            <div class="result-message success">
+                ✅ Correct ! Félicitations, vous avez trouvé la bonne réponse.
+            </div>
+        {% else %}
+            <div class="result-message failure">
+                ❌ Incorrect ! La réponse est fausse.
+            </div>
+        {% endif %}
+        
+        {# Ce lien recharge la page et affiche la question suivante (submitted=False) #}
+        <a href="{% url 'offline_game_view' category_id=category.pk %}" class="btn btn-primary" style="margin-top: 20px;">
+            Question Suivante
+        </a>
+    {% endif %}
+
+</div>
+    
+
+{% endblock content %}

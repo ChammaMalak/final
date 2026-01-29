@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}Quiz Game Pro{% endblock %}</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+      :root {
+        --accent-primary: #6366f1;
+        --accent-secondary: #4f46e5;
+        --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        --glass-bg: rgba(255, 255, 255, 0.85);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: var(--bg-gradient);
+        background-attachment: fixed;
+        color: var(--text-main);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      /* Navbar Professionnelle */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 1rem 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      }
+
+      .brand {
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: var(--accent-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+
+      nav {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+      }
+
+      nav a:hover {
+        color: var(--accent-primary);
+      }
+
+      .nav-btn {
+        background: var(--accent-primary);
+        color: white !important;
+        padding: 8px 18px;
+        border-radius: 10px;
+      }
+
+      /* Container principal */
+      .wrap {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+
+      .main-card {
+        background: #ffffff;
+        border-radius: var(--radius);
+        padding: 40px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+      }
+
+      /* Alertes Messages */
+      .alert {
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+      }
+      .alert-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        padding: 40px 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* --- TON NOUVEAU BOUTON PROFESSIONNEL --- */
+      .btn-pro-hub {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 350px;
+        margin: 1.5rem auto;
+        padding: 12px 20px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        text-decoration: none !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-pro-hub:hover {
+        background: #f8fafc;
+        border-color: var(--accent-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.15);
+      }
+
+      .btn-icon-wrapper {
+        width: 40px;
+        height: 40px;
+        background: #f1f5f9;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+      }
+
+      .btn-pro-hub:hover .btn-icon-wrapper {
+        background: var(--accent-primary);
+        color: white;
+      }
+
+      .btn-text-content {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        flex-grow: 1;
+      }
+
+      .btn-title { color: #1e293b; font-weight: 700; font-size: 1rem; }
+      .btn-subtitle { color: #94a3b8; font-size: 0.75rem; }
+
+      /* Mobile */
+      @media (max-width: 768px) {
+        header { flex-direction: column; gap: 15px; }
+        .main-card { padding: 20px; }
+      }
+    </style>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+
+    <header>
+      <a href="{% url 'home' %}" class="brand">
+        <i class="fas fa-gamepad"></i> Quiz Game 
+      </a>
+      <nav>
+        <a href="{% url 'home' %}">Accueil</a>
+        <a href="{% url 'offline_category' %}">Offline</a>
+        <a href="{% url 'classements' %}">Classements</a>
+        {% if not user.is_authenticated %}
+          <a href="{% url 'register' %}">Inscription</a>
+          <a href="{% url 'login' %}" class="nav-btn">Connexion</a>
+        {% else %}
+          <a href="{% url 'logout' %}">Déconnexion</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <div class="wrap">
+      <main class="main-card">
+        {% if messages %} 
+          {% for message in messages %}
+            <div class="alert alert-success">
+              <i class="fas fa-check-circle"></i>
+              {{ message }}
+            </div>
+          {% endfor %} 
+        {% endif %} 
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer>
+        <p>© 2026 Quiz Game </p>
+      </footer>
+    </div>
+
+  </body>
+</html>

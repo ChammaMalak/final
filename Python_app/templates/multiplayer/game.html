@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="game-wrapper">
+    <div class="game-container-fluid">
+        <div class="game-header-glass">
+            <div class="player-info">
+                <div class="player-avatar" style="background-color: {{ current_player.color }};">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="player-meta">
+                    <span class="player-label">Tour de</span>
+                    <span class="player-name">{{ current_player.name }}</span>
+                </div>
+            </div>
+
+            <div class="question-progress">
+                <div class="progress-text">Question <strong>{{ current_question_num }}</strong>/{{ total_questions }}</div>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" style="width: {% widthratio current_question_num total_questions 100 %}%"></div>
+                </div>
+            </div>
+
+            <div class="score-pill-container">
+                {% for player in players %}
+                <div class="score-pill {% if player.id == current_player.id %}active-pill{% endif %}" 
+                     style="--player-color: {{ player.color }}">
+                    <span class="score-name">{{ player.name }}</span>
+                    <span class="score-value">{{ player.score }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <main class="question-arena">
+            <div class="category-badge">
+                <i class="fas fa-tag"></i> {{ question.Category.descriptor }}
+            </div>
+            
+            <div class="question-box">
+                <h2 class="question-text">{{ question.text }}</h2>
+            </div>
+
+            <div id="feedback-message" class="feedback-banner" style="display: none;">
+                <h3 id="feedback-title"></h3>
+            </div>
+
+            <form method="post" action="{% url 'multiplayer_game_start' %}" id="gameForm">
+                {% csrf_token %}
+                <input type="hidden" id="selected_answer" name="answer_id" value="">
+                
+                <div class="answers-grid">
+                    {% for answer in answers %}
+                    <button type="button" 
+                            data-answer-id="{{ answer.id }}"
+                            data-is-correct="{{ answer.is_correct }}"
+                            class="answer-card">
+                        <span class="answer-content">{{ answer.text }}</span>
+                        <div class="status-icon"></div>
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <div class="action-area">
+                    <button type="submit" id="submit-btn" class="submit-action-btn" style="display: none;">
+                        Valider ma réponse <i class="fas fa-check-circle"></i>
+                    </button>
+
+                    <div id="navigation-controls" class="continue-btn mt-4" style="display: none;">
+                      {% if current_question_num == total_questions %}
+                        <a href="{% url 'multiplayer_end_game' %}" class="btn-nav btn-leaderboard">
+                           Voir les Résultats <i class="fas fa-trophy"></i> 
+                        </a>
+                      {% else %}
+                        <a href="{% url 'multiplayer_game_start' %}" class="btn-nav btn-next">
+                            Question Suivante <i class="fas fa-arrow-right"></i>
+                        </a>
+                      {% endif %}
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+:root {
+    --bg-main: #f8fafc;
+    --glass-white: rgba(255, 255, 255, 0.8);
+    --primary: #6366f1;
+    --text-dark: #0f172a;
+    --text-light: #64748b;
+}
+
+.game-wrapper {
+    background: radial-gradient(circle at top right, #f1f5f9, #e2e8f0);
+    min-height: 100vh;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 20px;
+}
+
+.game-container-fluid {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Header & Scores */
+.game-header-glass {
+    background: var(--glass-white);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 2fr;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    margin-bottom: 2rem;
+}
+
+.player-info { display: flex; align-items: center; gap: 12px; }
+.player-avatar {
+    width: 45px; height: 45px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 1.2rem;
+}
+.player-meta { display: flex; flex-direction: column; }
+.player-label { font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; }
+.player-name { font-weight: 700; color: var(--text-dark); }
+
+.score-pill-container { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.score-pill {
+    background: white; border-radius: 30px; padding: 4px 12px;
+    border: 1px solid #e2e8f0; display: flex; gap: 8px; align-items: center;
+    transition: all 0.3s ease;
+}
+.active-pill { border-color: var(--player-color); box-shadow: 0 0 0 2px var(--player-color); }
+.score-value { font-weight: 800; color: var(--primary); }
+
+/* Progress Bar */
+.progress-bar-container {
+    background: #e2e8f0; height: 8px; border-radius: 10px; overflow: hidden; margin-top: 8px;
+}
+.progress-fill { background: var(--primary); height: 100%; transition: width 0.5s ease; }
+
+/* Question Arena */
+.question-arena { text-align: center; }
+.category-badge {
+    background: #6366f115; color: var(--primary);
+    display: inline-block; padding: 6px 16px; border-radius: 50px;
+    font-weight: 600; font-size: 0.9rem; margin-bottom: 1.5rem;
+}
+.question-box { margin-bottom: 3rem; }
+.question-text {
+    font-size: 2.2rem; font-weight: 700; color: var(--text-dark);
+    line-height: 1.3; max-width: 800px; margin: 0 auto;
+}
+
+/* Answers Grid */
+.answers-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+    margin-bottom: 2rem;
+}
+.answer-card {
+    background: white; border: 2px solid #e2e8f0; border-radius: 16px;
+    padding: 20px; display: flex; align-items: center; gap: 15px;
+    cursor: pointer; transition: all 0.2s ease; text-align: left;
+}
+.answer-letter {
+    background: #f1f5f9; width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: var(--text-light);
+}
+.answer-card:hover:not(:disabled) {
+    transform: translateY(-3px); border-color: var(--primary);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+.answer-card.selected { border-color: var(--primary); background: #f5f3ff; }
+
+/* Feedback states */
+.answer-card.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+.answer-card.incorrect { background: #fee2e2 !important; border-color: #ef4444 !important; }
+
+/* Action Button */
+.submit-action-btn {
+    background: var(--text-dark); color: white; border: none;
+    padding: 16px 40px; border-radius: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.3s; animation: fadeIn 0.3s;
+}
+.btn-nav {
+    display: inline-flex; align-items: center; gap: 10px; padding: 1rem 2.5rem;
+    border-radius: 12px; text-decoration: none; font-weight: 700; color: white; transition: 0.3s;
+}
+.btn-next { background: var(--primary); }
+.btn-leaderboard { background: #f59e0b; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+    .game-header-glass { grid-template-columns: 1fr; }
+    .answers-grid { grid-template-columns: 1fr; }
+    .question-text { font-size: 1.5rem; }
+}
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const answerButtons = document.querySelectorAll('.answer-card');
+    const selectedAnswerInput = document.getElementById('selected_answer');
+    const submitBtn = document.getElementById('submit-btn');
+    const gameForm = document.getElementById('gameForm');
+    const navController = document.getElementById('navigation-controls');
+    const feedbackBanner = document.getElementById('feedback-message');
+    const fbTitle = document.getElementById('feedback-title');
+    
+    answerButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            if (submitBtn.disabled) return;
+            answerButtons.forEach(btn => btn.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedAnswerInput.value = this.getAttribute('data-answer-id');
+            submitBtn.style.display = 'inline-block';
+        });
+    });
+
+    gameForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const selectedButton = document.querySelector('.answer-card.selected');
+        if (!selectedButton) return;
+
+        const isCorrect = selectedButton.getAttribute('data-is-correct') === 'True';
+        const correctButton = [...answerButtons].find(b => b.dataset.isCorrect === 'True');
+
+        // Désactivation des interactions
+        answerButtons.forEach(btn => btn.style.pointerEvents = 'none');
+        submitBtn.style.display = 'none';
+        submitBtn.disabled = true;
+
+        // Affichage des couleurs
+        if (isCorrect) {
+            selectedButton.classList.add('correct');
+            fbTitle.innerHTML = "<span style='color: var(--success)'>✅ Correct ! +10 points</span>";
+        } else {
+            selectedButton.classList.add('incorrect');
+            correctButton.classList.add('correct');
+            fbTitle.innerHTML = "<span style='color: var(--danger)'>❌ Incorrect</span>";
+        }
+
+        feedbackBanner.style.display = 'block';
+
+        // Envoyer les données au serveur en arrière-plan (AJAX)
+        const formData = new FormData(gameForm);
+        fetch(gameForm.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        // Afficher les boutons de navigation après un court délai
+        setTimeout(() => {
+            navController.style.display = 'block';
+            navController.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 600);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Choisir une Catégorie - Quiz Game Pro{% endblock %}
+
+{% block content %}
+<div class="category-selection-wrapper">
+    <div class="category-header">
+        <h1>Choisissez un thème</h1>
+        <p class="text-subtitle">Sélectionnez votre domaine d'expertise pour commencer le quiz.</p>
+    </div>
+
+    <div class="category-grid">
+        {% for category in categories %} 
+        {% with desc=category.descriptor|lower %}
+        
+        <a href="{% url 'offline_game_view' category_id=category.pk %}" 
+           class="cat-card {% if 'géo' in desc %}geo{% elif 'science' in desc %}sci{% elif 'hist' in desc %}hist{% elif 'culture' in desc %}cult{% elif 'informatique' in desc %}info{% elif 'islam' in desc %}islam{% elif 'logique' in desc or 'devinette' in desc %}logic{% else %}default{% endif %}">
+            
+            <div class="cat-icon">
+                {% if 'géo' in desc %}<i class="fas fa-globe-africa"></i>
+                {% elif 'science' in desc %}<i class="fas fa-flask"></i>
+                {% elif 'hist' in desc %}<i class="fas fa-landmark"></i>
+                {% elif 'culture' in desc %}<i class="fas fa-brain"></i>
+                {% elif 'informatique' in desc %}<i class="fas fa-code"></i>
+                {% elif 'islam' in desc %}<i class="fas fa-kaaba"></i>
+                {% elif 'logique' in desc or 'devinette' in desc %}<i class="fas fa-puzzle-piece"></i>
+                {% else %}<i class="fas fa-question-circle"></i>{% endif %}
+            </div>
+            
+            <div class="cat-content">
+                <span class="cat-name">{{ category.descriptor }}</span>
+                <span class="cat-play">C'est parti ! <i class="fas fa-chevron-right"></i></span>
+            </div>
+        </a>
+
+        {% endwith %}
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <p>Aucune catégorie disponible pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="category-actions">
+        <a href="{% url 'home' %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Retour au Menu</span>
+        </a>
+    </div>
+</div>
+
+<style>
+    :root {
+        --text-main: #4a5568;
+        --text-muted: #94a3b8;
+        --accent-lilas: #b19cd9;
+    }
+
+    .category-selection-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .category-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    h1 {
+        font-weight: 800;
+        color: var(--text-main);
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .text-subtitle {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 25px;
+        margin-bottom: 50px;
+    }
+
+    /* Style des cartes de catégories Pastel */
+    .cat-card {
+        display: flex;
+        align-items: center;
+        padding: 25px;
+        background: white;
+        border-radius: 28px;
+        text-decoration: none;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(241, 245, 249, 0.8);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+    }
+
+    .cat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+    }
+
+    .cat-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-right: 20px;
+        transition: 0.4s;
+    }
+
+    .cat-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cat-name {
+        font-weight: 800;
+        color: var(--text-main);
+        font-size: 1.15rem;
+    }
+
+    .cat-play {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-top: 5px;
+        transition: 0.3s;
+    }
+
+    .cat-card:hover .cat-play {
+        color: var(--text-main);
+        transform: translateX(5px);
+    }
+
+    /* Palette de couleurs thématiques adoucies */
+    .geo .cat-icon { background: #e0f2fe; color: #38bdf8; }
+    .sci .cat-icon { background: #dcfce7; color: #4ade80; }
+    .hist .cat-icon { background: #ffedd5; color: #fb923c; }
+    .cult .cat-icon { background: #f3e8ff; color: #c084fc; }
+    .info .cat-icon { background: #e0e7ff; color: #818cf8; }
+    .islam .cat-icon { background: #fef3c7; color: #fbbf24; }
+    .logic .cat-icon { background: #fce7f3; color: #f472b6; }
+    .default .cat-icon { background: #f1f5f9; color: #94a3b8; }
+
+    .cat-card:hover .cat-icon {
+        transform: scale(1.15) rotate(-8deg);
+    }
+
+    .category-actions {
+        display: flex;
+        justify-content: center;
+        padding-top: 40px;
+    }
+
+    .btn-back {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--text-muted);
+        font-weight: 700;
+        padding: 15px 30px;
+        border-radius: 20px;
+        transition: 0.3s;
+        background: white;
+        border: 1px solid #f1f5f9;
+    }
+
+    .btn-back:hover {
+        background: #f8fafc;
+        color: var(--accent-lilas);
+        transform: translateX(-5px);
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px;
+        background: rgba(255,255,255,0.5);
+        border-radius: 30px;
+        border: 2px dashed #e2e8f0;
+        color: var(--text-muted);
+    }
+
+    .empty-state i { font-size: 3rem; margin-bottom: 15px; display: block; }
+
+    @media (max-width: 600px) {
+        .category-grid { grid-template-columns: 1fr; }
+        h1 { font-size: 2rem; }
+    }
+</style>
+{% endblock %}

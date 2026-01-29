@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container leaderboard-container">
+    <h1 class="leaderboard-title">
+        <i class="fas fa-trophy gold-glow"></i> 
+        Résultats de la Partie
+    </h1>
+
+    <div class="leaderboard-wrapper">
+        {% regroup all_players by score as score_list %}
+        
+        {% for group in score_list %}
+            <div class="rank-section rank-{{ forloop.counter }}">
+                <div class="rank-header">
+                    {% if forloop.counter == 1 %}
+                        <span class="rank-badge gold"><i class="fas fa-crown"></i> 1er</span>
+                    {% elif forloop.counter == 2 %}
+                        <span class="rank-badge silver">2ème</span>
+                    {% elif forloop.counter == 3 %}
+                        <span class="rank-badge bronze">3ème</span>
+                    {% else %}
+                        <span class="rank-badge default">{{ forloop.counter }}ème</span>
+                    {% endif %}
+                    
+                    <span class="score-tag">{{ group.grouper }} Points</span>
+                </div>
+
+                <div class="players-grid">
+                    {% for player in group.list %}
+                    <div class="player-entry" style="--player-color: {{ player.color }}">
+                        <div class="avatar-circle" style="background-color: {{ player.color }}">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="player-details">
+                            <span class="player-name">{{ player.name }}</span>
+                            {% if forloop.parentloop.first %}
+                                <span class="winner-label">gagnant</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center">Aucun score disponible.</div>
+        {% endfor %}
+    </div>
+
+    <div class="leaderboard-actions mt-5">
+        <a href="{% url 'multiplayer_initial_setup' %}" class="btn-action btn-new">
+            <i class="fas fa-redo"></i> Rejouer
+        </a>
+        <a href="{% url 'main_menu' %}" class="btn-action btn-home">
+            <i class="fas fa-home"></i> Menu Principal
+        </a>
+    </div>
+</div>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+:root {
+    --gold: #f59e0b;
+    --silver: #94a3b8;
+    --bronze: #b45309;
+    --primary: #6366f1;
+}
+
+.leaderboard-container {
+    max-width: 800px;
+    margin: 40px auto;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 0 20px;
+}
+
+.leaderboard-title {
+    text-align: center;
+    font-weight: 800;
+    font-size: 2.5rem;
+    color: #1e293b;
+    margin-bottom: 40px;
+}
+
+.gold-glow { color: var(--gold); filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5)); }
+
+/* Structure des Rangs */
+.rank-section {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    border: 1px solid #f1f5f9;
+    transition: transform 0.3s ease;
+}
+
+.rank-section:hover { transform: scale(1.01); }
+
+/* Styles spécifiques par rang */
+.rank-1 { border: 2px solid var(--gold); background: linear-gradient(to right, #ffffff, #fffdf0); }
+.rank-2 { border-left: 8px solid var(--silver); }
+.rank-3 { border-left: 8px solid var(--bronze); }
+
+.rank-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 10px;
+}
+
+.rank-badge {
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.rank-badge.gold { background: var(--gold); color: white; }
+.rank-badge.silver { background: var(--silver); color: white; }
+.rank-badge.bronze { background: var(--bronze); color: white; }
+.rank-badge.default { background: #f1f5f9; color: #64748b; }
+
+.score-tag {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+/* Grille des joueurs (pour les ex-æquo) */
+.players-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.player-entry {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.player-name {
+    display: block;
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 1.1rem;
+}
+
+.winner-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* Boutons */
+.leaderboard-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn-action {
+    padding: 15px 35px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-new { background: var(--primary); color: white; }
+.btn-home { background: #0f172a; color: white; }
+.btn-action:hover { opacity: 0.9; transform: translateY(-2px); color: white; }
+
+@media (max-width: 600px) {
+    .leaderboard-actions { flex-direction: column; }
+    .player-entry { width: 100%; }
+}
+</style>
+{% endblock %}

@@ -50,7 +50,7 @@ else:
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 print(f"[config] GEMINI_API_KEY présent: {'YES' if GEMINI_API_KEY else 'NO'}")
 gemini_client = None 
-MODEL_NAME = 'gemini-2.5-flash'
+MODEL_NAME = 'gemini-2.0-flash-exp'
 
 if GEMINI_API_KEY:
     try:
@@ -66,24 +66,19 @@ else:
 
 
 def _local_generate_and_save(category_obj, difficulty: int, time_limit: int = 30):
-    """Fallback local amélioré : crée une question variée et réaliste en base si l'IA n'est pas disponible.
-    - Utilise un petit catalogue de questions par catégorie.
-    - Génère 4 choix (1 correct + 3 distracteurs) et les sauvegarde.
-    """
     import random
 
     def save_question(text, correct_answer, wrong_answers):
         try:
-            # Eviter doublon exact
             if QuizQuestion.objects.filter(text__iexact=text, Category=category_obj).exists():
                 return QuizQuestion.objects.filter(text__iexact=text, Category=category_obj).first()
+            
             q = QuizQuestion.objects.create(
                 text=text,
                 Category=category_obj,
                 Difficulty=difficulty,
                 TimeLimit=time_limit
             )
-            # Préparer les choix et marquer la bonne réponse
             choices = [correct_answer] + list(wrong_answers)
             random.shuffle(choices)
             for ch in choices:
@@ -94,17 +89,17 @@ def _local_generate_and_save(category_obj, difficulty: int, time_limit: int = 30
                 )
             return q
         except Exception as e:
-            print(f"[FALLBACK ERROR] Impossible de sauvegarder la question : {e}")
+            print(f"[FALLBACK ERROR] Impossible de sauvegarder : {e}")
             return None
 
-    # Catalogue simple — ajoutez/éditez selon vos besoins
+   # Catalogue simple — ajoutez/éditez selon vos besoins
     pool = {
         'géographie': [
             ("Quelle est la capitale de la France ?", "Paris", ["Lyon", "Marseille", "Toulouse"]),
             ("Quel est le plus grand océan du monde ?", "Océan Pacifique", ["Océan Atlantique", "Océan Indien", "Océan Arctique"]),
             ("Quel pays possède la plus grande superficie ?", "Russie", ["Canada", "États-Unis", "Chine"]),
         ],
-        'geographie': [ # sans accent
+        'geographie': [ 
             ("Quelle est la capitale de l'Allemagne ?", "Berlin", ["Munich", "Hambourg", "Francfort"]),
             ("Quel fleuve traverse Paris ?", "La Seine", ["La Loire", "Le Rhône", "La Garonne"]),
             ("Quelle montagne est la plus haute d'Europe ?", "Mont Blanc", ["Mont Elbrouz", "Mont Rosa", "Grossglockner"]),
@@ -144,16 +139,14 @@ def _local_generate_and_save(category_obj, difficulty: int, time_limit: int = 30
     key = category_obj.descriptor.lower()
     bucket = pool.get(key) or pool.get(key.replace('é','e')) or pool.get('default')
 
-    # Choix en fonction de la difficulté : index plus élevé => question plus loin dans la liste si possible
-    if difficulty <= 1:
-        idx = 0
-    elif difficulty == 2:
-        idx = min(1, len(bucket)-1)
-    else:
-        idx = min(2, len(bucket)-1)
+    # --- CORRECTION ICI : ON UTILISE RANDOM.CHOICE ---
+    q_text, correct, wrongs = random.choice(bucket)
 
-    q_text, correct, wrongs = bucket[idx]
-    # Pour varier légèrement, permuter wrongs ou modifier un distracteur simple
+    # Pour éviter le blocage du script si la question existe déjà, on ajoute un suffixe aléatoire
+    if QuizQuestion.objects.filter(text__iexact=q_text, Category=category_obj).exists():
+        q_text = f"{q_text} (v{random.randint(1, 99)})"
+
+    # On mélange les mauvaises réponses
     wrongs = list(wrongs)
     random.shuffle(wrongs)
 
@@ -332,3 +325,16 @@ La réponse doit être STRICTEMENT au format JSON :
     except Exception as e:
         print(f"Erreur inattendue lors de la sauvegarde en BDD : {e}")
         return None
+    
+    
+    # settings.py
+
+# Durée du cookie "Se souvenir de moi" (ici 30 jours)
+SESSION_COOKIE_AGE = 2592000 
+
+# On désactive l'expiration à la fermeture du navigateur pour tout le projet
+# C'est la vue qui décidera via set_expiry
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False 
+
+# Sécurité (optionnel mais recommandé)
+SESSION_COOKIE_HTTPONLY = True

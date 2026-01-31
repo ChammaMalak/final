@@ -36,7 +36,14 @@
             <div class="category-badge">
                 <i class="fas fa-tag"></i> {{ question.Category.descriptor }}
             </div>
-            
+            <div class="timer-wrapper {% if submitted %}hidden{% endif %}">
+              <svg class="timer-svg" viewBox="0 0 100 100">
+                <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+                <circle id="timer-bar" class="timer-bar" cx="50" cy="50" r="45"></circle>
+              </svg>
+              <div id="timer-text" class="timer-text">15</div>
+            </div>
+                     
             <div class="question-box">
                 <h2 class="question-text">{{ question.text }}</h2>
             </div>
@@ -196,6 +203,50 @@
 .btn-next { background: var(--primary); }
 .btn-leaderboard { background: #f59e0b; }
 
+
+/* Style du Chronomètre */
+.timer-wrapper {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 1.5rem;
+}
+
+.timer-svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+}
+
+.timer-bg {
+    fill: none;
+    stroke: #eee;
+    stroke-width: 10;
+}
+
+.timer-bar {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 283; 
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear;
+}
+
+.timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--text-dark);
+}
+
+.timer-warning .timer-bar { stroke: #ef4444; }
+.timer-warning .timer-text { color: #ef4444; }
+
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 768px) {
@@ -208,6 +259,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // --- 1. Variables Globales ---
     const answerButtons = document.querySelectorAll('.answer-card');
     const selectedAnswerInput = document.getElementById('selected_answer');
     const submitBtn = document.getElementById('submit-btn');
@@ -215,7 +267,60 @@ document.addEventListener('DOMContentLoaded', function() {
     const navController = document.getElementById('navigation-controls');
     const feedbackBanner = document.getElementById('feedback-message');
     const fbTitle = document.getElementById('feedback-title');
+    const timerBar = document.getElementById('timer-bar');
+    const timerText = document.getElementById('timer-text');
     
+    const FULL_DASH_ARRAY = 283;
+    const TIME_LIMIT = 15;
+    let timeLeft = TIME_LIMIT;
+    let timerInterval = null;
+
+    // --- 2. Gestion du Chronomètre ---
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerText.innerText = timeLeft;
+            
+            // Calcul du cercle
+            const offset = FULL_DASH_ARRAY - (timeLeft * FULL_DASH_ARRAY) / TIME_LIMIT;
+            timerBar.style.strokeDashoffset = offset;
+
+            // Alerte visuelle à 5 secondes
+            if (timeLeft <= 5) {
+                document.querySelector('.timer-wrapper').classList.add('timer-warning');
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleTimeout();
+            }
+        }, 1000);
+    }
+
+    // --- 3. Logique de Fin de Temps (Timeout) ---
+    function handleTimeout() {
+        // Désactiver les boutons
+        answerButtons.forEach(btn => {
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.7';
+        });
+
+        // Afficher la bonne réponse
+        const correctButton = [...answerButtons].find(b => b.dataset.isCorrect === 'True');
+        if (correctButton) correctButton.classList.add('correct');
+        
+        // Afficher le message d'erreur
+        feedbackBanner.style.display = 'block';
+        fbTitle.innerHTML = "<span style='color: #ef4444'>⏰ Temps écoulé !</span>";
+
+        // Cacher le bouton de validation s'il était visible
+        submitBtn.style.display = 'none';
+
+        // Envoyer la réponse "0" au serveur via AJAX
+        sendDataToServer('0');
+    }
+
+    // --- 4. Gestion des Clics Utilisateur ---
     answerButtons.forEach(button => {
         button.addEventListener('click', function() {
             if (submitBtn.disabled) return;
@@ -228,44 +333,60 @@ document.addEventListener('DOMContentLoaded', function() {
 
     gameForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        
+        clearInterval(timerInterval); // Arrêter le chrono
+
         const selectedButton = document.querySelector('.answer-card.selected');
         if (!selectedButton) return;
 
         const isCorrect = selectedButton.getAttribute('data-is-correct') === 'True';
         const correctButton = [...answerButtons].find(b => b.dataset.isCorrect === 'True');
 
-        // Désactivation des interactions
+        // Verrouillage
         answerButtons.forEach(btn => btn.style.pointerEvents = 'none');
         submitBtn.style.display = 'none';
         submitBtn.disabled = true;
 
-        // Affichage des couleurs
         if (isCorrect) {
             selectedButton.classList.add('correct');
-            fbTitle.innerHTML = "<span style='color: var(--success)'>✅ Correct ! +10 points</span>";
+            fbTitle.innerHTML = "<span style='color: #22c55e'>✅ Correct ! +10 points</span>";
         } else {
             selectedButton.classList.add('incorrect');
-            correctButton.classList.add('correct');
-            fbTitle.innerHTML = "<span style='color: var(--danger)'>❌ Incorrect</span>";
+            if (correctButton) correctButton.classList.add('correct');
+            fbTitle.innerHTML = "<span style='color: #ef4444'>❌ Incorrect</span>";
         }
 
         feedbackBanner.style.display = 'block';
+        sendDataToServer(selectedAnswerInput.value);
+    });
 
-        // Envoyer les données au serveur en arrière-plan (AJAX)
-        const formData = new FormData(gameForm);
-        fetch(gameForm.action, {
+    // --- 5. Fonction d'envoi AJAX commune ---
+    function sendDataToServer(answerId) {
+        const formData = new FormData();
+        formData.append('answer_id', answerId);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        
+        // On utilise l'URL de soumission multijoueur
+        fetch("{% url 'multiplayer_submit_answer' %}", {
             method: 'POST',
             body: formData,
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.redirect) {
+                const navBtn = navController.querySelector('a');
+                if (navBtn) navBtn.href = data.redirect;
+            }
+            // Afficher la navigation
+            setTimeout(() => {
+                navController.style.display = 'block';
+                navController.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 800);
         });
+    }
 
-        // Afficher les boutons de navigation après un court délai
-        setTimeout(() => {
-            navController.style.display = 'block';
-            navController.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 600);
-    });
+    // Lancement du chrono au chargement
+    startTimer();
 });
 </script>
 {% endblock %}

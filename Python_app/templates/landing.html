@@ -252,6 +252,10 @@
                     <label>Mot de passe</label>
                     <input type="password" class="form-control" name="password" placeholder="••••••••" required>
                 </div>
+                <label>
+        <input type="checkbox" name="remember_me" {% if saved_username %}checked{% endif %}> 
+        Se souvenir de moi
+    </label>
                 <button type="submit" class="btn-submit">Se connecter</button>
             </form>
 

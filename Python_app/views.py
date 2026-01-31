@@ -429,116 +429,144 @@ def multiplayer_game_start(request):
     return render(request, 'multiplayer/game.html', context)
 
 
+from django.http import JsonResponse
+from django.urls import reverse
+from django.shortcuts import get_object_or_404
+from .models import User, QuizQuestion, Answer, GameSession, PlayerAnswer
+
 @login_required
 def multiplayer_submit_answer(request):
-    """API endpoint pour soumettre une réponse via AJAX."""
+    """
+    API endpoint pour soumettre une réponse via AJAX.
+    Gère le temps écoulé (answer_id = 0) et le score par joueur.
+    """
     if request.method != 'POST':
-        return JsonResponse({'error': 'Method not allowed'}, status=405)
+        return JsonResponse({'error': 'Méthode non autorisée'}, status=405)
 
+    # 1. Récupération des données de session
     game_data = request.session.get('multiplayer_game')
     if not game_data:
-        return JsonResponse({'error': 'No game in progress'}, status=400)
+        return JsonResponse({'error': 'Aucune partie en cours'}, status=400)
 
     players = game_data['players']
     num_questions = game_data['num_questions']
-    current_question = game_data['current_question']
+    current_question_idx = game_data['current_question']
 
-    if current_question >= num_questions:
+    # Sécurité : Si on dépasse le nombre de questions
+    if current_question_idx >= num_questions:
         return JsonResponse({'redirect': reverse('multiplayer_end_game')})
 
+    # 2. Récupération de la réponse soumise
+    # Si le chrono est fini, le JS doit envoyer '0'
     selected_answer_id = request.POST.get('answer_id')
-    if not selected_answer_id:
-        return JsonResponse({'error': 'No answer selected'}, status=400)
-
+    
     try:
-        # Récupérer l'instance réelle de l'utilisateur local
-        try:
-            user_instance = User.objects.get(id=request.user.id)
-        except User.DoesNotExist:
-            user_instance = User.objects.create(
-                id=request.user.id,
-                username=request.user.username,
-                email=request.user.email,
-                passwordHash='',
-                Role='Player'
-            )
+        # 3. Récupération ou création de l'instance User locale
+        user_instance, _ = User.objects.get_or_create(
+            id=request.user.id,
+            defaults={
+                'username': request.user.username,
+                'email': request.user.email,
+                'passwordHash': '',
+                'Role': 'Player'
+            }
+        )
 
-        selected_answer = Answer.objects.get(pk=selected_answer_id)
-        question = QuizQuestion.objects.get(pk=game_data['questions'][current_question]['id'])
-        game_session = GameSession.objects.get(pk=game_data['game_session_id'])
+        # 4. Récupération des objets liés à la question
+        question_id = game_data['questions'][current_question_idx]['id']
+        question = get_object_or_404(QuizQuestion, pk=question_id)
+        game_session = get_object_or_404(GameSession, pk=game_data['game_session_id'])
+        
+        is_correct = False
+        selected_answer = None
 
-        is_correct = selected_answer.IsCorrect
+        # 5. Logique de validation
+        # Si answer_id est '0' ou None, c'est considéré comme une réponse fausse (temps écoulé)
+        if selected_answer_id and selected_answer_id != '0':
+            try:
+                selected_answer = Answer.objects.get(pk=selected_answer_id)
+                is_correct = selected_answer.IsCorrect
+            except Answer.DoesNotExist:
+                return JsonResponse({'error': 'Réponse invalide'}, status=400)
 
-        # Créer l'enregistrement PlayerAnswer avec l'instance réelle de User
+        # 6. Enregistrement de la réponse en base de données
         PlayerAnswer.objects.update_or_create(
             Question=question,
             User=user_instance,
             Session=game_session,
             defaults={
-        'Answer': selected_answer,
-        'IsCorrect': is_correct,
-        'ReactionTime': 0, # Ou ta variable de temps
-    }
+                'Answer': selected_answer, # Sera None si temps écoulé
+                'IsCorrect': is_correct,
+                'ReactionTime': 0, # Tu peux passer le temps restant ici si besoin
+            }
         )
 
-        # Déterminer le joueur actuel
-        current_player_index = current_question % len(players)
-        current_player = players[current_player_index]
-
-        # Mise à jour du score
+        # 7. Mise à jour du score du joueur dont c'est le tour
+        current_player_idx = current_question_idx % len(players)
         if is_correct:
-            current_player['score'] += 10
+            players[current_player_idx]['score'] += 10
 
-        # Passer à la question suivante
-        game_data['current_question'] = current_question + 1
-        game_data['players'][current_player_index] = current_player
+        # 8. Préparation des données pour la page de résultat (result.html)
+        correct_answer = Answer.objects.filter(Question=question, IsCorrect=True).first()
+        game_data['current_result'] = {
+            'is_correct': is_correct,
+            'player_name': players[current_player_idx]['name'],
+            'player_color': players[current_player_idx]['color'],
+            'question_text': question.text,
+            'selected_answer_id': int(selected_answer_id) if selected_answer_id and selected_answer_id != '0' else None,
+            'correct_answer_id': correct_answer.pk if correct_answer else None,
+            'timeout': (selected_answer_id == '0' or not selected_answer_id)
+        }
+
+        # 9. Passage à la question suivante et sauvegarde session
+        game_data['current_question'] += 1
+        game_data['players'] = players
         request.session['multiplayer_game'] = game_data
         request.session.modified = True
 
-        # Vérifier si la partie est terminée
+        # Vérification si c'était la dernière question pour la redirection future
         if game_data['current_question'] >= num_questions:
-            return JsonResponse({'redirect': reverse('multiplayer_end_game')})
+            return JsonResponse({
+                'success': True,
+                'is_correct': is_correct,
+                'redirect': reverse('multiplayer_end_game')
+            })
 
         return JsonResponse({
             'success': True,
             'is_correct': is_correct,
-            'current_player': current_player['name'],
-            'score': current_player['score'],
-            'next_question': game_data['current_question'] + 1,
-            'total_questions': num_questions
+            'current_player': players[current_player_idx]['name'],
+            'new_score': players[current_player_idx]['score']
         })
 
-    except (Answer.DoesNotExist, QuizQuestion.DoesNotExist, GameSession.DoesNotExist):
-        return JsonResponse({'error': 'Invalid data'}, status=400)
-
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
 
 @login_required
 def multiplayer_show_result(request):
-    """Affiche le résultat de la question: correct ou incorrect avec la bonne réponse."""
     game_data = request.session.get('multiplayer_game')
 
     if not game_data or 'current_result' not in game_data:
         return redirect('multiplayer_game_start')
 
     result = game_data['current_result']
-    current_question = game_data['current_question']
-    num_questions = game_data['num_questions']
-    players = game_data['players']
+    
+    # On vérifie si la clé 'timeout' existe dans le dictionnaire result
+    has_timed_out = result.get('timeout', False)
 
     context = {
-        'page_title': "Résultat de la Question",
+        'page_title': "Résultat",
         'result': result,
-        'players': players,
-        'current_question_num': current_question,
-        'total_questions': num_questions,
+        'has_timed_out': has_timed_out, # On l'envoie explicitement au template
+        'players': game_data['players'],
+        'current_question_num': game_data['current_question'],
+        'total_questions': game_data['num_questions'],
     }
-
-    # Si c'est la dernière question, le bouton "Continuer" redirigera vers le leaderboard
-    if current_question >= num_questions:
+    
+    if game_data['current_question'] >= game_data['num_questions']:
         context['is_last_question'] = True
     
     return render(request, 'multiplayer/result.html', context)
-
 
 @login_required
 def multiplayer_end_game(request):
@@ -674,6 +702,26 @@ def logout_view(request):
     logout(request)
     return redirect('/')
 
+def login_view(request):
+    if request.method == 'POST':
+        u = request.POST.get('username')
+        p = request.POST.get('password')
+        remember = request.POST.get('remember_me') # Récupère la checkbox
+
+        user = authenticate(request, username=u, password=p)
+        if user is not None:
+            login(request, user)
+            
+            if remember:
+                # La session durera 30 jours (valeur de SESSION_COOKIE_AGE)
+                # Même si on ferme le PC, on reste connecté.
+                request.session.set_expiry(None)
+            else:
+                # La session expire dès que le navigateur est fermé
+                request.session.set_expiry(0)
+                
+            return redirect('main_menu')
+
 # =================================================================
 # ===== II. VUES API (Django Rest Framework) =====
 # =================================================================
@@ -757,3 +805,4 @@ class UserViewSet(viewsets.ModelViewSet):
         if self.request.method == 'POST':
             return UserRegistrationSerializer
         return self.serializer_class
+    

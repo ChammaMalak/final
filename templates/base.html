@@ -14,10 +14,22 @@
         --accent-secondary: #4f46e5;
         --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
         --glass-bg: rgba(255, 255, 255, 0.85);
+        --card-bg: #ffffff;
         --text-main: #1e293b;
         --text-muted: #64748b;
+        --border-color: #e2e8f0;
         --radius: 16px;
       }
+
+      /* Couleurs Mode Sombre */
+  [data-theme="dark"] {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    --glass-bg: rgba(30, 41, 59, 0.9);
+    --card-bg: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+  }
 
       * {
         box-sizing: border-box;
@@ -93,10 +105,11 @@
       }
 
       .main-card {
-        background: #ffffff;
+        background: var(--card-bg);
         border-radius: var(--radius);
         padding: 40px;
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        margin-top: 40px;
+       box-shadow: 0 10px 25px rgba(0,0,0,0.05);
       }
 
       /* Alertes Messages */
@@ -171,6 +184,38 @@
       .btn-title { color: #1e293b; font-weight: 700; font-size: 1rem; }
       .btn-subtitle { color: #94a3b8; font-size: 0.75rem; }
 
+    /* --- BOUTON DARK MODE PRO --- */
+      .theme-switch-wrapper {
+        display: flex; align-items: center;
+        background: var(--border-color);
+        border-radius: 50px; padding: 4px;
+        cursor: pointer; position: relative;
+        width: 64px; height: 32px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .theme-switch-wrapper i {
+        font-size: 14px; width: 50%; text-align: center;
+        z-index: 2; transition: all 0.3s ease;
+      }
+
+      .sun-icon { color: #f59e0b; }
+      .moon-icon { color: #94a3b8; }
+
+      .switch-dot {
+        position: absolute; left: 4px; top: 4px;
+        width: 24px; height: 24px;
+        background: white; border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1;
+      }
+
+      [data-theme="dark"] .theme-switch-wrapper { background: #475569; }
+      [data-theme="dark"] .switch-dot { transform: translateX(32px); background: var(--accent-primary); }
+      [data-theme="dark"] .moon-icon { color: white; }
+      [data-theme="dark"] .sun-icon { color: #94a3b8; }
+
       /* Mobile */
       @media (max-width: 768px) {
         header { flex-direction: column; gap: 15px; }
@@ -186,6 +231,11 @@
         <i class="fas fa-gamepad"></i> Quiz Game 
       </a>
       <nav>
+       <div class="theme-switch-wrapper" id="theme-toggle">
+          <div class="switch-dot"></div>
+          <i class="fas fa-sun sun-icon"></i>
+          <i class="fas fa-moon moon-icon"></i>
+        </div>
         <a href="{% url 'home' %}">Accueil</a>
         <a href="{% url 'offline_category' %}">Offline</a>
         <a href="{% url 'classements' %}">Classements</a>
@@ -216,6 +266,34 @@
         <p>© 2026 Quiz Game </p>
       </footer>
     </div>
+<script>
+      const toggleBtn = document.getElementById('theme-toggle');
+      const htmlElement = document.documentElement;
 
+      function getCookie(name) {
+        let value = "; " + document.cookie;
+        let parts = value.split("; " + name + "=");
+        if (parts.length === 2) return parts.pop().split(";").shift();
+      }
+
+      // 1. Appliquer au chargement
+      const currentTheme = getCookie('theme') || 'light';
+      if (currentTheme === 'dark') {
+        htmlElement.setAttribute('data-theme', 'dark');
+      }
+
+      // 2. Logique simplifiée sans replace (car les deux icônes sont déjà là)
+      toggleBtn.addEventListener('click', () => {
+        const isDark = htmlElement.hasAttribute('data-theme');
+        
+        if (isDark) {
+          htmlElement.removeAttribute('data-theme');
+          document.cookie = "theme=light; path=/; max-age=" + 365*24*60*60;
+        } else {
+          htmlElement.setAttribute('data-theme', 'dark');
+          document.cookie = "theme=dark; path=/; max-age=" + 365*24*60*60;
+        }
+      });
+    </script>
   </body>
 </html>

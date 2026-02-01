@@ -15,7 +15,6 @@
             <i class="fas fa-user-circle"></i>
         </div>
         <div class="user-meta">
-            <span class="welcome-text">Ravi de vous revoir,</span>
             <span class="user-name">{{ user.username }}</span>
             <a href="/profile/" class="profile-link">Gérer mon profil <i class="fas fa-external-link-alt"></i></a>
         </div>
@@ -43,16 +42,10 @@
         <a href="/classements/" class="menu-card card-rank">
             <div class="card-icon"><i class="fas fa-trophy"></i></div>
             <div class="card-info">
-                <h3>Classements</h3>
-                <p>Voyez qui est le patron</p>
+                <h3>Top Score</h3>
+                <p>Voyez le meilleur score de votre profil</p>
             </div>
             <i class="fas fa-chevron-right arrow"></i>
-        </a>
-    </div>
-
-    <div class="menu-footer">
-        <a href="/logout/" class="btn-logout">
-            <i class="fas fa-sign-out-alt"></i> Déconnexion sécurisée
         </a>
     </div>
 </div>
@@ -203,30 +196,7 @@
     }
     .menu-card:hover .arrow { color: var(--accent-lilas); transform: translateX(5px); }
 
-    /* Footer */
-    .menu-footer {
-        margin-top: 50px;
-        text-align: center;
-        padding-top: 30px;
-    }
 
-    .btn-logout {
-        color: #fda4af; /* Rouge pastel */
-        text-decoration: none;
-        font-weight: 700;
-        font-size: 0.95rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 24px;
-        border-radius: 15px;
-        transition: 0.3s;
-    }
-
-    .btn-logout:hover { 
-        background: #fff1f2;
-        color: #f43f5e;
-    }
 
     @media (min-width: 768px) {
         .menu-grid { grid-template-columns: repeat(2, 1fr); }

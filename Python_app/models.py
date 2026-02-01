@@ -1,14 +1,49 @@
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 
 
-class User(models.Model):
+class UserManager(BaseUserManager):
+    def create_user(self, username, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError("L'adresse email est obligatoire.")
+        email = self.normalize_email(email)
+        user = self.model(username=username, email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, username, email, password=None, **extra_fields):
+        extra_fields.setdefault('Role', 'Admin')
+        return self.create_user(username, email, password=password, **extra_fields)
+
+
+class User(AbstractBaseUser, PermissionsMixin):
     
     username = models.CharField(max_length=50, unique=True)
     email = models.EmailField(max_length=100, unique=True)
     passwordHash = models.CharField(max_length=255) 
     Role = models.CharField(max_length=20, default='Player') # 'Player', 'Admin'
+    total_score = models.IntegerField(default=0)
     ControlTimestamp = models.DateTimeField(null=True, blank=True)
+    @property
+    def current_level(self):
+        return (self.total_score // 100) + 1
 
+    @property
+    def progress_to_next(self):
+        return self.total_score % 100
+
+
+# Champs techniques requis par Django pour l'authentification
+    is_active = models.BooleanField(default=True)
+    is_admin = models.BooleanField(default=False)
+    is_staff = models.BooleanField(default=False)
+
+    objects = UserManager()
+
+    # C'est ici que l'erreur se règle :
+    USERNAME_FIELD = 'username'  # Le champ pour se connecter
+    REQUIRED_FIELDS = ['email']   # Champs demandés lors du createsuperuser
     def __str__(self):
         return self.username
 

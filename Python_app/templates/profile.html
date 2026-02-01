@@ -30,13 +30,20 @@
         </div>
 
         <div class="info-item">
-            <div class="info-icon icon-peche"><i class="fas fa-calendar-alt"></i></div>
-            <div class="info-details">
-                <span class="info-label">Membre depuis le</span>
-                <span class="info-value">{{ user.date_joined|date:"d F Y" }}</span>
-            </div>
-        </div>
-    </div>
+         <div class="info-icon icon-niveau"><i class="fas fa-trophy"></i></div>
+          <div class="info-details">
+               <span class="info-label">Niveau Actuel</span>
+               <span class="info-value">Niveau {{ user.total_score|add:"100"|dictsort:"0"|truncatechars:1 }} {% with level=user.total_score|add:0 %}
+                  {% if level < 100 %} 1
+                  {% elif level < 200 %} 2
+                  {% elif level < 300 %} 3
+                  {% else %} {{ level|divisibleby:100|add:1 }}
+                  {% endif %}
+                 {% endwith %}
+              </span>
+          </div>
+       </div>
+
 
     <div class="profile-actions">
         <a href="{% url 'logout' %}" class="btn-simple-logout">
@@ -173,6 +180,23 @@
         color: #f43f5e;
         transform: translateY(-2px);
     }
+
+
+    /* Nouvelles couleurs pour score et niveau */
+.icon-etoile { 
+    background-color: #fef3c7; 
+    color: #f59e0b; 
+}
+.icon-niveau { 
+    background-color: #e0f2fe; 
+    color: #0ea5e9; 
+}
+
+/* Optionnel : Animation sur les icônes au survol */
+.info-item:hover .info-icon {
+    transform: scale(1.1) rotate(5deg);
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
 
     /* Responsive */
     @media (max-width: 480px) {

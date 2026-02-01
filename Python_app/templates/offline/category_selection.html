@@ -40,13 +40,6 @@
         </div>
         {% endfor %}
     </div>
-
-    <div class="category-actions">
-        <a href="{% url 'home' %}" class="btn-back">
-            <i class="fas fa-arrow-left"></i>
-            <span>Retour au Menu</span>
-        </a>
-    </div>
 </div>
 
 <style>
@@ -152,32 +145,6 @@
 
     .cat-card:hover .cat-icon {
         transform: scale(1.15) rotate(-8deg);
-    }
-
-    .category-actions {
-        display: flex;
-        justify-content: center;
-        padding-top: 40px;
-    }
-
-    .btn-back {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        text-decoration: none;
-        color: var(--text-muted);
-        font-weight: 700;
-        padding: 15px 30px;
-        border-radius: 20px;
-        transition: 0.3s;
-        background: white;
-        border: 1px solid #f1f5f9;
-    }
-
-    .btn-back:hover {
-        background: #f8fafc;
-        color: var(--accent-lilas);
-        transform: translateX(-5px);
     }
 
     .empty-state {

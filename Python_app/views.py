@@ -9,6 +9,8 @@ from django.urls import reverse
 from .models import Category, QuizQuestion, Answer, PlayerScore, PlayerAnswer, GameSession, User
 from .services import generate_and_save_question # Assurez-vous que cette fonction existe
 import random
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 # DRF imports (Avec gestion des exceptions si DRF n'est pas installé)
 try:
@@ -64,65 +66,93 @@ def offline_category_selection(request):
 
 @login_required
 def offline_game_view(request, category_id):
-    """Affiche une question de quiz et gère la soumission de réponse (mode hors ligne)."""
+    # --- 1. INITIALISATION & CALCULS DE BASE ---
+    if 'score' not in request.session:
+        request.session['score'] = 0
+        
+    user = request.user
+    score = user.total_score
     category = get_object_or_404(Category, pk=category_id)
     
-    # Logique de suivi des questions jouées (Anti-répétition)
+    # On calcule les variables de niveau ICI pour qu'elles soient dispo tout de suite
+    current_level = (score // 100) + 1
+    progress_percentage = score % 100
+    points_to_next_level = 100 - progress_percentage
+
+    context = {
+        'category': category,
+        'current_level': current_level,
+        'progress_percentage': progress_percentage,
+        'points_to_next_level': points_to_next_level,
+        'user_score': score,
+        'submitted': False,
+        'page_title': f"Quiz : {category.descriptor}",
+    }
+
+    # --- 2. LOGIQUE SI RÉPONSE ENVOYÉE (POST) ---
+    if request.method == 'POST':
+        selected_answer_id = request.POST.get('answer_id')
+        question_id = request.POST.get('question_id')
+        
+        try:
+            current_question = QuizQuestion.objects.get(pk=question_id)
+            selected_answer = Answer.objects.get(pk=selected_answer_id)
+            correct_answer = Answer.objects.get(Question=current_question, IsCorrect=True)
+            
+            is_correct = selected_answer.IsCorrect
+            if is_correct:
+                user.total_score += 10
+                user.save()
+                # On recalcul immédiatement après le gain de points pour l'affichage du résultat
+                new_score = user.total_score
+                context.update({
+                    'current_level': (new_score // 100) + 1,
+                    'progress_percentage': new_score % 100,
+                    'points_to_next_level': 100 - (new_score % 100),
+                })
+
+            context.update({
+                'question': current_question,
+                'answers': current_question.answers.all(),
+                'submitted': True,
+                'is_correct': is_correct,
+                'submitted_answer_id': int(selected_answer_id),
+                'correct_answer_id': correct_answer.pk,
+            })
+            return render(request, 'offline/game.html', context)
+        except (QuizQuestion.DoesNotExist, Answer.DoesNotExist):
+            pass
+
+    # --- 3. LOGIQUE NOUVELLE QUESTION (GET) ---
     session_key = f'played_questions_{category_id}'
     played_question_ids = request.session.get(session_key, [])
+    
     all_question_ids = QuizQuestion.objects.filter(Category=category).values_list('pk', flat=True)
     available_question_ids = list(set(all_question_ids) - set(played_question_ids))
 
     question = None
-    
     if available_question_ids:
         question = QuizQuestion.objects.filter(pk__in=available_question_ids).order_by('?').first()
     
     if not question:
-        try:
-            if not all_question_ids or not available_question_ids:
-                 # Tentative de générer une question si la base est vide ou si tout a été joué
-                 question = generate_and_save_question(category.descriptor, difficulty=2)
-        except Exception:
-             pass
-    
-    if not question:
-        # Gérer l'épuisement des questions
-        if played_question_ids:
-             del request.session[session_key]
-             request.session.modified = True 
-             message = "Toutes les questions de cette catégorie ont été jouées. <a href='/offline/'>Retour aux catégories</a>"
-        else:
-             message = "La base de données est vide pour cette catégorie, et la génération a échoué."
-        return render(request, 'error.html', {'message': message})
+        # Tentative de génération ou reset de session si vide...
+        # (votre code de génération ici)
+        pass
 
-    # Enregistrer la question actuelle comme jouée
+    if not question:
+        return render(request, 'error.html', {'message': "Plus de questions !"})
+
     played_question_ids.append(question.pk)
     request.session[session_key] = played_question_ids
     request.session.modified = True 
     
     answers = list(question.answers.all())
     random.shuffle(answers)
-    context = {
-        'category': category, 'question': question, 'answers': answers,
-        'fixed_time': 15, 'page_title': f"Quiz : {category.descriptor}",
-        'submitted': False,
-    }
-
-    if request.method == 'POST':
-        selected_answer_id = request.POST.get('answer_id')
-        try:
-            selected_answer = Answer.objects.get(pk=selected_answer_id)
-            is_correct = selected_answer.IsCorrect
-            correct_answer = Answer.objects.get(Question=question, IsCorrect=True)
-            context.update({
-                'submitted': True,
-                'is_correct': is_correct,
-                'submitted_answer_id': int(selected_answer_id),
-                'correct_answer_id': correct_answer.pk,
-            })
-        except Answer.DoesNotExist:
-            pass
+    
+    context.update({
+        'question': question,
+        'answers': answers,
+    })
 
     return render(request, 'offline/game.html', context)
 
@@ -798,7 +828,7 @@ class GameSessionViewSet(viewsets.ModelViewSet):
     serializer_class = GameSessionSerializer
 
 class UserViewSet(viewsets.ModelViewSet):
-    queryset = DjangoUser.objects.all()
+    queryset = User.objects.all()
     serializer_class = UserSerializer
 
     def get_serializer_class(self):

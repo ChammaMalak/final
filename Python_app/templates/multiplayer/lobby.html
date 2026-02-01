@@ -2,367 +2,331 @@
 
 {% block content %}
 <style>
-  body {
-    background-color: #f8f8f8;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 50px;
-  }
-  .main-container {
-    max-width: 900px; /* Légèrement élargi pour inclure les noms des joueurs */
-    width: 90%;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 15px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    padding: 40px;
-  }
-  h2.lobby-title {
-    font-size: 2.5em;
-    font-weight: bold;
-    color: #2c3e50;
-    margin-bottom: 20px;
-  }
-  .lobby-description {
-    font-size: 1.1em;
-    color: #666;
-    margin-bottom: 30px;
-  }
-  .messages-container {
-    margin-bottom: 20px;
-  }
-  .message-alert {
-    border-radius: 10px;
-    font-size: 1rem;
-    padding: 15px;
-  }
-  /* Section noms des joueurs */
-  .player-names-section h3 {
-    font-size: 1.8em;
-    color: #2c3e50;
-    margin-bottom: 20px;
-  }
-  .player-names-section .row {
-    justify-content: center;
-  }
-  .player-names-section .form-group {
-    margin-bottom: 15px;
-  }
-  .player-names-section label {
-    font-weight: bold;
-    color: #495057;
-  }
-  .player-names-section input {
-    border: 2px solid #ddd;
-    border-radius: 8px;
-    padding: 10px;
-    font-size: 1rem;
-    transition: border-color 0.3s ease;
-  }
-  .player-names-section input:focus {
-    border-color: #007bff;
-    outline: none;
-  }
-  /* Grille de catégories (inspirée de offline) */
-  .category-selection-section h3 {
-    font-size: 1.8em;
-    color: #2c3e50;
-    margin-bottom: 20px;
-  }
-  .category-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-bottom: 40px;
-  }
-  .category-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 110px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-    color: #333;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.1em;
-    padding: 10px;
-    border: none;
-    background-color: #f9f9f9; /* Défaut */
-  }
-  .category-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-  }
-  .category-card.selected {
-    border: 3px solid #007bff;
-    box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.25);
-  }
-  .category-icon {
-    font-size: 1.8em;
-    margin-bottom: 5px;
-  }
-  /* Couleurs spécifiques par catégorie (comme dans offline) */
-  .category-card.culture {
-    background-color: #fce4ec;
-    color: #c2185b;
-  }
-  .category-card.geographie {
-    background-color: #e3f2fd;
-    color: #1565c0;
-  }
-  .category-card.histoire {
-    background-color: #fff3e0;
-    color: #ef6c00;
-  }
-  .category-card.science {
-    background-color: #e8f5e9;
-    color: #2e7d32;
-  }
-  .category-card.informatique {
-    background-color: #ede7f6;
-    color: #5e35b1;
-  }
-  .category-card.islam {
-    background-color: #f9cd6e;
-    color: #8d6e63;
-  }
-  .category-card.logique {
-    background-color: #e0f7fa;
-    color: #00838f;
-  }
-  .category-card.default {
-    background-color: #f9f9f9;
-    color: #333;
-  }
-  /* Case à cocher Mode Aléatoire */
-  .random-mode {
-    text-align: center;
-    margin-top: 20px;
-  }
-  .random-checkbox {
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    font-size: 1.1em;
-    color: #555;
-  }
-  .random-checkbox input[type="checkbox"] {
-    margin-right: 10px;
-    transform: scale(1.2);
-  }
-  /* Bouton Commencer */
-  .start-button {
-    background-color: #fff2c7;
-    color: #795548;
-    border: none;
-    padding: 15px 50px;
-    font-size: 1.2em;
-    font-weight: 700;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    margin-top: 20px;
-    text-decoration: none;
-    display: inline-block;
-  }
-  .start-button:hover:not(:disabled) {
-    background-color: #ffe5a8;
-  }
-  .start-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  /* Responsive */
-  @media (max-width: 768px) {
-    .category-grid {
-      grid-template-columns: repeat(2, 1fr);
+    :root {
+        --text-main: #4a5568;
+        --text-muted: #94a3b8;
+        --accent-blue: #007bff;
     }
+
+    body {
+        background-color: #f8fafc;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        padding-top: 50px;
+    }
+
     .main-container {
-      padding: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        padding: 50px;
     }
-    h2.lobby-title {
-      font-size: 2rem;
+
+    .lobby-header {
+        text-align: center;
+        margin-bottom: 40px;
     }
-  }
-  @media (max-width: 480px) {
+
+    .lobby-title {
+        font-weight: 800;
+        color: var(--text-main);
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .lobby-description {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    /* Section Noms des Joueurs */
+    .section-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 25px;
+        text-align: center;
+    }
+
+    .player-input-card {
+        background: #f8fafc;
+        border: 1px solid #edf2f7;
+        border-radius: 20px;
+        padding: 15px 20px;
+        transition: 0.3s;
+    }
+
+    .player-input-card:focus-within {
+        border-color: var(--accent-blue);
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,123,255,0.1);
+    }
+
+    .player-input-card label {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        margin-bottom: 5px;
+    }
+
+    .player-input-card input {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        padding: 0;
+    }
+
+    .player-input-card input:focus {
+        box-shadow: none;
+        outline: none;
+    }
+
+    /* Grille de catégories Style "Offline" */
     .category-grid {
-      grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
     }
-  }
+
+    .cat-button {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background: white;
+        border-radius: 24px;
+        border: 2px solid #f1f5f9;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-align: left;
+        width: 100%;
+    }
+
+    .cat-button:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+
+    /* Style quand sélectionné */
+    .cat-button.selected {
+        border-color: var(--accent-blue);
+        background: #f0f7ff;
+        transform: scale(1.02);
+    }
+
+    .cat-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+    .cat-name {
+        font-weight: 800;
+        color: var(--text-main);
+        font-size: 1.15rem;
+    }
+
+    /* Couleurs thématiques */
+    .geo .cat-icon { background: #e0f2fe; color: #38bdf8; }
+    .sci .cat-icon { background: #dcfce7; color: #4ade80; }
+    .hist .cat-icon { background: #ffedd5; color: #fb923c; }
+    .cult .cat-icon { background: #f3e8ff; color: #c084fc; }
+    .info .cat-icon { background: #e0e7ff; color: #818cf8; }
+    .islam .cat-icon { background: #fef3c7; color: #fbbf24; }
+    .logic .cat-icon { background: #fce7f3; color: #f472b6; }
+    .default .cat-icon { background: #f1f5f9; color: #94a3b8; }
+
+    /* Mode Aléatoire */
+    .random-mode-container {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 20px;
+        display: inline-block;
+        margin: 20px auto;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: 0.3s;
+    }
+
+    .random-mode-container.active {
+        border-color: #6366f1;
+        background: #eef2ff;
+    }
+
+    /* Bouton Commencer */
+    .start-btn-container {
+        text-align: center;
+        margin-top: 40px;
+    }
+
+    .start-button {
+        background: #2d3748;
+        color: white;
+        border: none;
+        padding: 18px 60px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+    }
+
+    .start-button:hover:not(:disabled) {
+        background: #1a202c;
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+    }
+
+    .start-button:disabled {
+        background: #cbd5e0;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+      .cat-play {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-top: 5px;
+        transition: 0.3s;
+    }
+    .cat-button:hover .cat-play {
+        color: var(--text-main);
+        transform: translateX(5px);
+    }
+
+    @media (max-width: 768px) {
+        .main-container { padding: 30px 20px; }
+        .category-grid { grid-template-columns: 1fr; }
+    }
 </style>
 
 <div class="main-container">
-  <h2 class="lobby-title">Lobby Multijoueur</h2>
-  <p class="lobby-description">Veuillez saisir les noms des {{ num_players }} joueurs pour une partie de {{ num_questions }} questions !</p>
-
-  {% if messages %}
-    <div class="messages-container">
-      {% for message in messages %}
-        <div class="alert alert-danger message-alert" role="alert">{{ message }}</div>
-      {% endfor %}
+    <div class="lobby-header">
+        <h2 class="lobby-title">Lobby Multijoueur</h2>
+        <p class="lobby-description">Identifiez les joueurs et choisissez le thème de la bataille !</p>
     </div>
-  {% endif %}
 
-  <form method="post" id="lobbyForm" action="{% url 'multiplayer_lobby' %}">
-    {% csrf_token %}
+    <form method="post" id="lobbyForm" action="{% url 'multiplayer_lobby' %}">
+        {% csrf_token %}
+        <input type="hidden" id="selected_category_id" name="category_id" value="">
 
-    <input type="hidden" id="selected_category_id" name="category_id" value="">
-
-    <div class="player-names-section mb-5">
-      <h3>Noms des Joueurs</h3>
-      <div class="row justify-content-center">
-        {% for i in player_range %}
-        <div class="col-md-6 mb-3">
-          <div class="form-group">
-            <label for="player_name_{{ i }}">Joueur {{ i }}:</label>
-            <input type="text"
-                   class="form-control"
-                   id="player_name_{{ i }}"
-                   name="player_name_{{ i }}"
-                   placeholder="Nom du Joueur {{ i }}"
-                   required>
-          </div>
+        <div class="mb-5">
+            <h3 class="section-title"><i class="fas fa-users"></i> Équipes</h3>
+            <div class="row g-3">
+                {% for i in player_range %}
+                <div class="col-md-6">
+                    <div class="player-input-card">
+                        <label>Joueur {{ i }}</label>
+                        <input type="text" class="form-control player-name-input" 
+                               name="player_name_{{ i }}" placeholder="Entrez un pseudo..." required>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
         </div>
-        {% endfor %}
-      </div>
-    </div>
 
-    <div class="category-selection-section mb-5">
-      <h3>Choisir une Catégorie</h3>
-      <div class="category-grid">
-        {% for category in categories %}
-          {% with desc=category.descriptor|lower %}
-            {% if 'géo' in desc %}
-              <button type="button" class="category-card geographie" data-category-id="{{ category.pk }}">
-                <span class="category-icon">🌍</span>
-                {{ category.descriptor }}
-              </button>
-            {% elif 'science' in desc %}
-              <button type="button" class="category-card science" data-category-id="{{ category.pk }}">
-                <span class="category-icon">🧪</span>
-                {{ category.descriptor }}
-              </button>
-            {% elif 'hist' in desc %}
-              <button type="button" class="category-card histoire" data-category-id="{{ category.pk }}">
-                <span class="category-icon">🏛️</span>
-                {{ category.descriptor }}
-              </button>
-            {% elif 'culture' in desc %}
-              <button type="button" class="category-card culture" data-category-id="{{ category.pk }}">
-                <span class="category-icon">🧠</span>
-                {{ category.descriptor }}
-              </button>
-            {% elif 'informatique' in desc %}
-              <button type="button" class="category-card informatique" data-category-id="{{ category.pk }}">
-                <span class="category-icon">💻</span>
-                {{ category.descriptor }}
-              </button>
-            {% elif 'islam' in desc %}
-              <button type="button" class="category-card islam" data-category-id="{{ category.pk }}">
-                <span class="category-icon">🕌</span>
-                {{ category.descriptor }}
-              </button>
-            {% elif 'logique' in desc or 'devinette' in desc %}
-              <button type="button" class="category-card logique" data-category-id="{{ category.pk }}">
-                <span class="category-icon">🧩</span>
-                {{ category.descriptor }}
-              </button>
-            {% else %}
-              <button type="button" class="category-card default" data-category-id="{{ category.pk }}">
-                <span class="category-icon">❓</span>
-                {{ category.descriptor }}
-              </button>
-            {% endif %}
-          {% endwith %}
-        {% empty %}
-          <p>Aucune catégorie n'est disponible pour le moment.</p>
-        {% endfor %}
-      </div>
-      
-      <div class="random-mode mt-3">
-        <label class="random-checkbox">
-          <input type="checkbox" id="is_random" name="is_random">
-          <span class="checkmark"></span>
-          Mode Aléatoire (questions de toutes les catégories)
-        </label>
-      </div>
-    </div>
+        <div class="mb-4">
+            <h3 class="section-title"><i class="fas fa-Layer-group"></i> Thématique</h3>
+            <div class="category-grid">
+                {% for category in categories %}
+                {% with desc=category.descriptor|lower %}
+                <button type="button" 
+                        class="cat-button {% if 'géo' in desc %}geo{% elif 'science' in desc %}sci{% elif 'hist' in desc %}hist{% elif 'culture' in desc %}cult{% elif 'informatique' in desc %}info{% elif 'islam' in desc %}islam{% elif 'logique' in desc or 'devinette' in desc %}logic{% else %}default{% endif %}"
+                        data-category-id="{{ category.pk }}">
+                    
+                    <div class="cat-icon">
+                        {% if 'géo' in desc %}<i class="fas fa-globe-africa"></i>
+                        {% elif 'science' in desc %}<i class="fas fa-flask"></i>
+                        {% elif 'hist' in desc %}<i class="fas fa-landmark"></i>
+                        {% elif 'culture' in desc %}<i class="fas fa-brain"></i>
+                        {% elif 'informatique' in desc %}<i class="fas fa-code"></i>
+                        {% elif 'islam' in desc %}<i class="fas fa-kaaba"></i>
+                        {% else %}<i class="fas fa-question-circle"></i>{% endif %}
+                    </div>
+                     <div class="cat-content">
+                       <span class="cat-name">{{ category.descriptor }}</span>
+                       <span class="cat-play">C'est parti ! <i class="fas fa-chevron-right"></i></span>
+                     </div>
+                </button>
+                {% endwith %}
+                {% endfor %}
+            </div>
 
-    <button type="submit" id="startGameButton" class="start-button" disabled>Commencer la Partie</button>
-  </form>
+            <div class="text-center">
+                <div class="random-mode-container" id="randomWrapper">
+                    <label style="cursor: pointer; margin-bottom: 0;">
+                        <input type="checkbox" id="is_random" name="is_random" style="margin-right: 10px; transform: scale(1.2);">
+                        <span style="font-weight: 700; color: var(--text-main);">✨ Mode Aléatoire (Mix de tout)</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="start-btn-container">
+            <button type="submit" id="startGameButton" class="start-button" disabled>
+                C'est parti ! <i class="fas fa-rocket ms-2"></i>
+            </button>
+        </div>
+    </form>
 </div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const categoryCards = document.querySelectorAll('.category-card');
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryButtons = document.querySelectorAll('.cat-button');
     const selectedCategoryIdInput = document.getElementById('selected_category_id');
+    const randomCheckbox = document.getElementById('is_random');
+    const randomWrapper = document.getElementById('randomWrapper');
     const startGameButton = document.getElementById('startGameButton');
-    const playerInputs = document.querySelectorAll('.player-names-section input[type="text"]');
+    const playerInputs = document.querySelectorAll('.player-name-input');
 
-    let selectedCategoryId = null;
+    function checkFormValidity() {
+        const anyNameEmpty = Array.from(playerInputs).some(input => input.value.trim() === '');
+        const categorySelected = selectedCategoryIdInput.value !== '' || randomCheckbox.checked;
+        
+        startGameButton.disabled = anyNameEmpty || !categorySelected;
+    }
 
-    // Fonction pour vérifier si tous les champs de nom sont remplis
-    function checkPlayerNames() {
-      let allNamesFilled = true;
-      playerInputs.forEach(input => {
-        if (input.value.trim() === '') {
-          allNamesFilled = false;
+    // Gestion du clic sur les catégories
+    categoryButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Décocher le mode aléatoire
+            randomCheckbox.checked = false;
+            randomWrapper.classList.remove('active');
+
+            // Gérer la sélection visuelle
+            categoryButtons.forEach(b => b.classList.remove('selected'));
+            this.classList.add('selected');
+
+            // Update Input
+            selectedCategoryIdInput.value = this.dataset.categoryId;
+            checkFormValidity();
+        });
+    });
+
+    // Gestion du mode aléatoire
+    randomCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            categoryButtons.forEach(b => b.classList.remove('selected'));
+            selectedCategoryIdInput.value = '';
+            randomWrapper.classList.add('active');
+        } else {
+            randomWrapper.classList.remove('active');
         }
-      });
-      return allNamesFilled;
-    }
-
-    // Fonction pour activer/désactiver le bouton "Commencer la Partie"
-    function updateStartButtonState() {
-      const isRandomChecked = document.getElementById('is_random').checked;
-      if ((selectedCategoryId !== null || isRandomChecked) && checkPlayerNames()) {
-        startGameButton.disabled = false;
-      } else {
-        startGameButton.disabled = true;
-      }
-    }
-
-    // Écouteur pour la case à cocher "Mode Aléatoire"
-    document.getElementById('is_random').addEventListener('change', function() {
-      if (this.checked) {
-        // Désélectionner toutes les catégories
-        categoryCards.forEach(c => c.classList.remove('selected'));
-        selectedCategoryId = null;
-        selectedCategoryIdInput.value = '';
-      }
-      updateStartButtonState();
+        checkFormValidity();
     });
 
-    // Écouteurs pour les champs de nom des joueurs
+    // Écoute des pseudos
     playerInputs.forEach(input => {
-      input.addEventListener('input', updateStartButtonState);
+        input.addEventListener('input', checkFormValidity);
     });
-
-    categoryCards.forEach(card => {
-      card.addEventListener('click', function() {
-        // Désélectionner la case aléatoire si une catégorie est sélectionnée
-        document.getElementById('is_random').checked = false;
-        
-        // Désélectionner toutes les autres cartes
-        categoryCards.forEach(c => c.classList.remove('selected'));
-
-        // Sélectionner la carte actuelle
-        this.classList.add('selected');
-        selectedCategoryId = this.dataset.categoryId;
-        selectedCategoryIdInput.value = selectedCategoryId; // Met à jour le champ caché
-        
-        updateStartButtonState(); // Met à jour l'état du bouton après sélection
-      });
-    });
-
-    // Initialiser l'état du bouton au chargement
-    updateStartButtonState();
-  });
+});
 </script>
 {% endblock %}

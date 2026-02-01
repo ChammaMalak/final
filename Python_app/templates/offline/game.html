@@ -9,178 +9,234 @@
         text-align: center;
     }
 
-    /* Le Bloc Question et le Chronomètre (Gardé pour le style de la catégorie) */
+    /* En-tête avec Catégorie et Score */
     .header-info {
         display: flex;
-        justify-content: flex-start; /* Aligné à gauche car le chrono est parti */
+        justify-content: space-between;
         align-items: center;
-        margin-bottom: 20px;
-        padding: 10px 20px;
-        background-color: #e0f7fa;
-        border-radius: 8px;
+        margin-bottom: 25px;
+        padding: 15px 25px;
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     }
 
     .category-tag {
-        font-size: 1em;
-        font-weight: 600;
+        font-size: 1.1em;
+        font-weight: 700;
         color: #00838f;
+        background: #e0f7fa;
+        padding: 5px 15px;
+        border-radius: 10px;
     }
 
-    /* La Carte de la Question */
+    .score-badge {
+        background-color: #ffca28;
+        color: #5d4037;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-weight: 900;
+        font-size: 1.2em;
+        box-shadow: 0 4px 0 #ffa000;
+    }
+
+    /* Carte Question */
     .question-card {
         background-color: #ffffff;
-        border-radius: 15px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
         padding: 40px;
         margin-bottom: 30px;
     }
 
     .question-text {
-        font-size: 1.8em;
-        font-weight: 400;
+        font-size: 1.7em;
+        font-weight: 600;
         color: #2c3e50;
-        margin: 0;
+        line-height: 1.4;
     }
 
-    /* Conteneur des Réponses (Grille 2x2) */
+    /* Grille de Réponses */
     .answers-container {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 20px;
     }
 
-    /* Style des Boutons de Réponse (Base) */
     .answer-button {
         width: 100%;
-        background-color: #f5f5f5;
-        color: #333;
-        border: 2px solid #ddd;
-        padding: 15px 10px;
+        background-color: #f8f9fa;
+        color: #495057;
+        border: 2px solid #e9ecef;
+        padding: 18px 15px;
         font-size: 1.1em;
-        border-radius: 10px;
+        font-weight: 600;
+        border-radius: 12px;
         cursor: pointer;
-        transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
-        text-align: center;
-        min-height: 60px;
+        transition: all 0.2s;
     }
 
-    /* Style au survol uniquement avant soumission */
     .answer-button:not(:disabled):hover {
-        background-color: #e0e0e0;
-        transform: translateY(-2px);
+        background-color: #ffffff;
+        border-color: #007bff;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
     }
-    
-    /* STYLES DE COULEUR: VERT/ROUGE après soumission */
+
+    /* États après validation */
     .answer-button.correct {
-        background-color: #4CAF50; /* Vert */
-        color: white;
-        border-color: #388E3C;
-        pointer-events: none;
+        background-color: #28a745 !important;
+        color: white !important;
+        border-color: #1e7e34 !important;
     }
 
     .answer-button.incorrect {
-        background-color: #F44336; /* Rouge */
-        color: white;
-        border-color: #D32F2F;
-        pointer-events: none;
+        background-color: #dc3545 !important;
+        color: white !important;
+        border-color: #bd2130 !important;
     }
 
-    .answer-button:disabled {
-        cursor: not-allowed;
-    }
-    
     .result-message {
-        margin-top: 20px;
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 15px;
+        font-weight: 700;
+        font-size: 1.3em;
+        animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-message.success { background-color: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+    .result-message.failure { background-color: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+
+    .hidden { display: none !important; }
+
+    .level-container {
+        background: white;
         padding: 15px;
-        border-radius: 8px;
-        font-weight: bold;
-        font-size: 1.2em;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     }
-    .result-message.success {
-        background-color: #e8f5e9;
-        color: #4CAF50;
+    .level-info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        align-items: center;
     }
-    .result-message.failure {
-        background-color: #ffebee;
-        color: #F44336;
+    .level-label {
+        font-weight: 900;
+        color: #2c3e50;
+        font-size: 0.9em;
+        letter-spacing: 1px;
     }
-    
-    /* Classe pour masquer le contenu lorsque le résultat est affiché */
-    .hidden {
-        display: none !important; 
+    .points-label {
+        font-size: 0.8em;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    .progress-bar-custom {
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        border-radius: 10px;
+        transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    /* Effet de brillance pour la barre */
+    .progress-glow {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        margin-top: -10px;
+        filter: blur(2px);
+        transition: width 0.8s ease;
+    }
+
+    @media (max-width: 600px) {
+        .answers-container { grid-template-columns: 1fr; }
     }
 </style>
 
 <div class="game-container">
-    
+    <div class="level-container mb-4">
+    <div class="level-info">
+        <span class="level-label">NIVEAU {{ current_level|default:1 }}</span>
+        <span class="points-label">{{ points_to_next_level|default:100 }} pts restants avant le Niveau {{ current_level|add:1 }}</span>
+    </div>
+    <div class="progress-wrapper">
+        <div class="progress-bar-custom">
+            <div class="progress-fill" style="width: {{ progress_percentage|default:0 }}%;"></div>
+        </div>
+        <div class="progress-glow" style="width: {{ progress_percentage|default:0 }}%;"></div>
+    </div>
+</div>
     <div class="header-info">
-        <div class="category-tag">Catégorie : {{ category.descriptor }}</div>
-        {# Le chrono a été supprimé ici #}
+        <div class="category-tag">
+            <i class="fas fa-folder-open"></i> {{ category.descriptor }}
+        </div>
+        <div class="score-badge">
+            <i class="fas fa-star"></i> {{ user_score}} pts
+        </div>
     </div>
     
-    
-    {# Masque la question et les réponses UNIQUEMENT si une réponse vient d'être soumise (submitted=True) #}
     <div id="question-content" class="{% if submitted %}hidden{% endif %}">
-        
         <div class="question-card">
             <p class="question-text">{{ question.text }}</p>
         </div>
 
-        <form method="POST" action="{% url 'offline_game_view' category_id=category.pk %}">
+        <form method="POST">
             {% csrf_token %}
-            
             <input type="hidden" name="question_id" value="{{ question.pk }}"> 
 
             <div class="answers-container">
                 {% for answer in answers %}
-                    {% with answer.pk as current_id %}
-                        
-                        {# Déterminer la classe de couleur après soumission #}
-                        {% with "" as button_class %}
-                            {% if submitted %}
-                                {% if current_id == correct_answer_id %}
-                                    {% with "correct" as button_class %}{% endwith %}
-                                {% elif current_id == submitted_answer_id and not is_correct %}
-                                    {% with "incorrect" as button_class %}{% endwith %}
-                                {% endif %}
-                            {% endif %}
-
-                            <button 
-                                type="submit" 
-                                name="answer_id" 
-                                value="{{ answer.pk }}" 
-                                class="answer-button {{ button_class }}"
-                                {% if submitted %}disabled{% endif %}
-                            >
-                                {{ answer.text }}
-                            </button>
-                        {% endwith %}
-                        
-                    {% endwith %}
+                    <button type="submit" name="answer_id" value="{{ answer.pk }}" 
+                            class="answer-button" {% if submitted %}disabled{% endif %}>
+                        {{ answer.text }}
+                    </button>
                 {% endfor %}
             </div>
         </form>
     </div> 
     
-    {% comment %} Affichage du résultat et du bouton Suivant {% endcomment %}
     {% if submitted %}
+        <div class="question-card">
+             <p class="question-text">{{ question.text }}</p>
+             <div class="answers-container mt-4">
+                {% for answer in answers %}
+                    <div class="answer-button 
+                        {% if answer.pk == correct_answer_id %}correct
+                        {% elif answer.pk == submitted_answer_id and not is_correct %}incorrect{% endif %}">
+                        {{ answer.text }}
+                    </div>
+                {% endfor %}
+             </div>
+        </div>
+
         {% if is_correct %}
             <div class="result-message success">
-                ✅ Correct ! Félicitations, vous avez trouvé la bonne réponse.
+                🎉 Bravo ! +10 points gagnés.
             </div>
         {% else %}
             <div class="result-message failure">
-                ❌ Incorrect ! La réponse est fausse.
+                Oops ! Ce n'était pas la bonne réponse.
             </div>
         {% endif %}
         
-        {# Ce lien recharge la page et affiche la question suivante (submitted=False) #}
-        <a href="{% url 'offline_game_view' category_id=category.pk %}" class="btn btn-primary" style="margin-top: 20px;">
-            Question Suivante
-        </a>
+        <div class="mt-4">
+            <a href="{% url 'offline_game_view' category_id=category.pk %}" class="btn btn-lg btn-primary shadow-sm" style="border-radius: 15px; padding: 15px 40px;">
+                Question Suivante <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
     {% endif %}
 
 </div>
-    
-
 {% endblock content %}

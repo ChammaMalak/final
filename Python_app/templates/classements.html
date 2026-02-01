@@ -3,12 +3,11 @@
 {% block content %}
 <div class="container rankings-container">
     <div class="card p-4 shadow-lg">
-        <h1 class="text-center mb-4">🏆 Classements Globaux 🏆</h1>
-        
-        {% if rankings %}
+        <h1 class="text-center mb-4">🏆 Top Score 🏆</h1>
+      {% if rankings %}  
+      
         <div class="rankings-table">
             <div class="table-header">
-                <div class="rank">Rang</div>
                 <div class="player">Joueur</div>
                 <div class="score">Meilleur Score</div>
                 <div class="category">Catégorie</div>
@@ -17,13 +16,7 @@
             
             {% for ranking in rankings %}
             <div class="table-row {% if forloop.counter <= 3 %}top-three{% endif %}">
-                <div class="rank">
-                    {% if forloop.counter == 1 %}🥇
-                    {% elif forloop.counter == 2 %}🥈
-                    {% elif forloop.counter == 3 %}🥉
-                    {% else %}{{ forloop.counter }}
-                    {% endif %}
-                </div>
+                
                 <div class="player">
                     <strong>{{ ranking.user.username }}</strong>
                 </div>
@@ -41,8 +34,8 @@
         </div>
         {% else %}
         <div class="no-rankings text-center">
-            <p class="mb-4">Aucun classement disponible pour le moment.</p>
-            <p>Jouez à des parties multijoueurs pour apparaître dans les classements !</p>
+            <p class="mb-4">Aucun score disponible pour le moment.</p>
+            <p>Jouez à des parties multijoueurs pour apparaître dans top score !</p>
             <a href="{% url 'multiplayer_initial_setup' %}" class="btn btn-primary">
                 🎮 Commencer une Partie
             </a>
@@ -71,8 +64,8 @@
 }
 
 .table-header {
-    background: #007bff;
-    color: white;
+    background: #d7d1f8;
+    color: #6366f1;
     font-weight: bold;
     border-radius: 8px 8px 0 0;
 }
@@ -83,52 +76,22 @@
     transition: background-color 0.2s;
 }
 
-.table-row:hover {
-    background: #f8f9fa;
-}
-
-.table-row.top-three {
-    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
-    border-left: 4px solid #ffc107;
-}
-
-.table-row:nth-child(1) {
-    background: linear-gradient(135deg, #ffd700, #ffed4e);
-    border-left: 4px solid #ffcc00;
-}
-
-.table-row:nth-child(2) {
-    background: linear-gradient(135deg, #c0c0c0, #e0e0e0);
-    border-left: 4px solid #a0a0a0;
-}
-
-.table-row:nth-child(3) {
-    background: linear-gradient(135deg, #cd7f32, #d4a574);
-    border-left: 4px solid #b87333;
-}
-
-.rank {
-    font-size: 1.2em;
-    text-align: center;
-    font-weight: bold;
-}
-
 .player {
     font-size: 1.1em;
 }
 
 .score-value {
     font-weight: bold;
-    color: #007bff;
+    color: #6366f1;
     font-size: 1.1em;
 }
 
 .category {
-    color: #6c757d;
+    color: #1f2124;
 }
 
 .date {
-    color: #6c757d;
+    color: #1f2124;
     font-size: 0.9em;
 }
 

@@ -237,8 +237,9 @@
           <i class="fas fa-moon moon-icon"></i>
         </div>
         <a href="{% url 'home' %}">Accueil</a>
-        <a href="{% url 'offline_category' %}">Offline</a>
-        <a href="{% url 'classements' %}">Classements</a>
+        <a href="{% url 'offline_category' %}">Mode Solo</a>
+        <a href="{% url 'multiplayer_initial_setup' %}">Multijoueur Local</a>
+        <a href="{% url 'classements' %}">Top Score</a>
         {% if not user.is_authenticated %}
           <a href="{% url 'register' %}">Inscription</a>
           <a href="{% url 'login' %}" class="nav-btn">Connexion</a>
